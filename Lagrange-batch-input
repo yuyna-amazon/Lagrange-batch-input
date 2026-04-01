@@ -22,17 +22,17 @@
     // === UI要素の作成 ===
     const uiContainer = document.createElement('div');
     uiContainer.className = 'bulk-input-ui';
-
+    
     const inputField = document.createElement('input');
     inputField.type = 'number';
     inputField.id = 'bulkInputValue';
     inputField.placeholder = '値を入力';
     inputField.min = '0';
-
+    
     const applyButton = document.createElement('button');
     applyButton.id = 'bulkInputApply';
     applyButton.textContent = '一括入力';
-
+    
     uiContainer.appendChild(inputField);
     uiContainer.appendChild(applyButton);
     document.body.appendChild(uiContainer);
@@ -42,7 +42,7 @@
         // テーブルを検索（メインドキュメント）
         var table = document.querySelector('table');
         var context = document;
-
+        
         // iframe内も検索
         if (!table) {
             var iframes = Array.from(document.querySelectorAll('iframe'));
@@ -67,27 +67,27 @@
         // IDが "OUTBOUND" で始まり、mainProcessクラスを持つ入力欄を全て検索
         var allInputs = Array.from(table.querySelectorAll('input.mainProcess'));
         var inputs = [];
-
+        
         for (var i = 0; i < allInputs.length; i++) {
             var input = allInputs[i];
             var inputId = input.id || '';
-
+            
             // IDが "OUTBOUND" で始まるかチェック（大文字小文字区別なし）
             var isOutbound = inputId.toUpperCase().indexOf('OUTBOUND') === 0;
-
+            
             if (!isOutbound) {
                 continue;
             }
-
+            
             // チェックボックスやラジオボタンを除外
             var inputType = input.type || 'text';
             if (inputType === 'checkbox' || inputType === 'radio' || inputType === 'hidden' || inputType === 'submit' || inputType === 'button') {
                 continue;
             }
-
+            
             var isEmpty = input.value.trim() === '';
             var isEditable = !input.disabled && !input.readOnly;
-
+            
             // 条件: 空白・編集可能
             if (isEmpty && isEditable) {
                 inputs.push(input);
@@ -100,14 +100,14 @@
     // === 一括適用ボタンのイベント ===
     document.getElementById('bulkInputApply').addEventListener('click', function() {
         var value = document.getElementById('bulkInputValue').value.trim();
-
+        
         if (value === '') {
             alert('❌ 値を入力してください');
             return;
         }
 
         var inputs = findTargetInputs();
-
+        
         if (inputs.length === 0) {
             alert('❌ OUTBOUND行の空白入力欄が見つかりません');
             return;
@@ -119,16 +119,16 @@
             var input = inputs[i];
             try {
                 input.value = value;
-
+                
                 // 各種イベントを発火
                 input.dispatchEvent(new Event('input', { bubbles: true }));
                 input.dispatchEvent(new Event('change', { bubbles: true }));
                 input.dispatchEvent(new Event('blur', { bubbles: true }));
-
+                
                 // ネイティブのsetterを使用
                 var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
                 nativeInputValueSetter.call(input, value);
-
+                
                 successCount++;
             } catch (error) {
                 console.error('入力欄への適用エラー:', error, input);
